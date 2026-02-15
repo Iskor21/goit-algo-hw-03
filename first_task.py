@@ -1,8 +1,7 @@
 from datetime import datetime
 
-
 def day_word_form(n: int) -> str:
-   # Повертає правильну форму слова 'день' залежно від числа.
+    # Повертає правильну форму слова 'день' залежно від числа.
     n = abs(n)
     if n % 10 == 1 and n % 100 != 11:
         return "день"
@@ -12,35 +11,33 @@ def day_word_form(n: int) -> str:
         return "днів"
 
 
-def get_days_from_today():
-    while True:
-        date_str = input("Введіть дату у форматі YYYY-MM-DD (або 'exit' для виходу): ")
+def get_days_from_today(date_str: str) -> int:
+    try:
+        input_date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        raise ValueError("Неправильний формат! Використовуйте YYYY-MM-DD.")
 
-        # Перевірка на вихід
-        if date_str.lower() == "exit":
-            print("Програму завершено.")
-            break
+    today = datetime.today().date()
+    delta_date = (input_date - today).days
+    return delta_date
 
-        # Перевірка правильності формату
-        try:
-            input_date = datetime.strptime(date_str, "%Y-%m-%d").date()
-        except ValueError:
-            print("Неправильний формат! Введіть дату у форматі YYYY-MM-DD.")
-            continue  # повертаємось на новий цикл
+while True:
+    date_str = input("Введіть дату у форматі YYYY-MM-DD (або 'exit' для виходу): ")
 
-        today = datetime.today().date()
-        delta_date = (input_date - today).days
+    # Перевірка на вихід
+    if date_str.lower() == "exit":
+        print("Програму завершено.")
+        break
 
-        # Вивід повідомлення згідно значення delta_date
-        if input_date > today:
-            n = abs(delta_date)
-            print(f"До події залишилось: {n} {day_word_form(n)}.")
-        elif input_date == today:
-            print("Упс, здається хтось забув, це ж сьогодні!")
-        else:
-            n = abs(delta_date)
-            print(f"Від дня події минуло: {n} {day_word_form(n)}.")
+    try:
+        days = get_days_from_today(date_str)
+    except ValueError as e:
+        print(e)
+        continue
 
-
-# Виклик функції
-get_days_from_today()
+    if days > 0:
+        print(f"До події залишилось: {days} {day_word_form(days)}.")
+    elif days == 0:
+        print("Упс, здається хтось забув, це ж сьогодні!")
+    else:
+        print(f"Від дня події минуло: {abs(days)} {day_word_form(days)}.")
